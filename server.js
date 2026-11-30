@@ -12,7 +12,7 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Optional miner forwarding, before JSON parsing to preserve request bodies.
-const { createMinerProxy } = require('./lib/miner-proxy.cjs');
+const { createMinerProxy, attachMinerUpgrade } = require('./lib/miner-proxy.cjs');
 app.use(createMinerProxy(process.env.MINER_ORIGIN));
 
 app.use(express.json());
@@ -289,6 +289,8 @@ app.post('/api/request', async (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+attachMinerUpgrade(server, process.env.MINER_ORIGIN);
