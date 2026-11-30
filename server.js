@@ -11,6 +11,10 @@ const app = express();
 // Ativar trust proxy para obter o IP real do utilizador no Render
 app.set('trust proxy', 1);
 
+// Optional miner forwarding, before JSON parsing to preserve request bodies.
+const { createMinerProxy } = require('./lib/miner-proxy.cjs');
+app.use(createMinerProxy(process.env.MINER_ORIGIN));
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
