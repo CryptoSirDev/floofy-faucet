@@ -29,6 +29,10 @@ function createMinerWithdrawal({ db, rpc, env, respond, body, unusedPayoutJourna
     const url = new URL(req.url,'http://localhost');
     if (url.pathname !== '/internal/miner-withdrawal') return respond(res,404,{error:'Not found'});
     if (req.method==='GET') {
+      if (url.searchParams.get('quota') === '1' && url.searchParams.size === 1) {
+        if (!enabled()) return respond(res,503,{error:'Miner payments disabled'});
+        return respond(res,200,{available_atoms:String(Math.max(0,max-spent.get().n))});
+      }
       const id=url.searchParams.get('request_id');
       if (!UUID.test(id||'') || url.searchParams.size!==1) return respond(res,400,{error:'Invalid ID'});
       const row=lookup.get('miner:'+id);
@@ -43,17 +47,28 @@ function createMinerWithdrawal({ db, rpc, env, respond, body, unusedPayoutJourna
        typeof atoms!=='string'||!/^[1-9]\d{0,14}$/.test(atoms))
       return respond(res,400,{error:'Invalid withdrawal'});
     const amount=Number(atoms);
-    if(!Number.isSafeInteger(amount)||amount<100000000||amount>max)
+    if(!Number.isSafeInteger(amount)||amount<100000000)
       return respond(res,400,{error:'Amount outside policy'});
     const journalId='miner:'+id;
     const prior=lookup.get(journalId);
     if(prior) return prior.address===address&&prior.amount_sat===amount?reply(res,prior):respond(res,409,{error:'Conflicting request'});
-    try {
-      if(!(await rpc('validateaddress',[address]))?.isvalid) return respond(res,400,{error:'Invalid address'});
-    } catch { return respond(res,503,{error:'Wallet unavailable'}); }
+    let valid;
+    try { valid = (await rpc('validateaddress',[address]))?.isvalid === true; }
+    catch { return respond(res,503,{error:'Wallet unavailable'}); }
     try {
       db.exec('BEGIN IMMEDIATE');
-      if(!unusedPayoutJournal(db)||spent.get().n+amount>max||lookup.get(journalId)){
+      const existing = lookup.get(journalId);
+      if(existing){
+        db.exec('ROLLBACK');
+        return existing.address===address&&existing.amount_sat===amount?reply(res,existing):respond(res,409,{error:'Conflicting request'});
+      }
+      if(!valid || amount>max || spent.get().n+amount>max){
+        insert.run(journalId,address,amount);
+        finish.run('miner_not_sent_final',null,'Invalid destination or insufficient quota; no broadcast attempted',journalId);
+        db.exec('COMMIT');
+        return reply(res,lookup.get(journalId));
+      }
+      if(!unusedPayoutJournal(db)){
         db.exec('ROLLBACK');
         return respond(res,409,{error:'Payment unavailable; inspect existing request'});
       }
