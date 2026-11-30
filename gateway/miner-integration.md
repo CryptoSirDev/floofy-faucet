@@ -18,3 +18,11 @@ Outstanding blockers:
 - Pre-journal rejections currently return unknown to the miner client. Define safe terminal rejection or same-ID retry handling before enabling.
 - Balance reserve and fee allowance require operator-approved values and validation against actual wallet behavior.
 - No live deployment or payment is authorized by this draft.
+
+## Operator-approved production configuration
+
+- `MINER_MAX_ATOMS_24H=200000000000` (2,000 FLOOF across all miner payouts in a rolling 24-hour window).
+- `MINER_WALLET_RESERVE_ATOMS=0` (no protected reserve; sufficient funds and network fee allowance still required).
+- `MINER_PAYMENTS_ENABLED=false` until integration and validation are complete.
+- Existing wallet monitoring: change Discord low-balance alert from 1,000 to 2,000 FLOOF and maximum wallet balance from 5,000 to 10,000 FLOOF. These are monitoring/funding settings, not a miner payout floor. Locate the existing VPS configuration before modifying it.
+- Preserve the faucet's separate claim quota. No production settings have been changed by this document.
