@@ -18,7 +18,8 @@ function createMinerWithdrawal({ db, rpc, env, respond, body, unusedPayoutJourna
   const spent = db.prepare("SELECT COALESCE(SUM(amount_sat),0) AS n FROM payout_v2 WHERE request_id LIKE 'miner:%' AND status IN ('processing','uncertain','sent') AND created_at >= datetime('now','-24 hours')");
   function reply(res,row) {
     return respond(res,200,{request_id:row.request_id.slice(6),address:row.address,
-      amount_atoms:String(row.amount_sat),status:row.status==='sent' && TXID.test(row.txid||'')?'sent':'unknown',
+      amount_atoms:String(row.amount_sat),status:row.status==='sent' && TXID.test(row.txid||'')?'sent':row.status==='miner_not_sent_final'?'not_sent_final':'unknown',
+      broadcast_forbidden:row.status==='miner_not_sent_final',
       txid:row.status==='sent'?row.txid:null});
   }
   return async function handle(req,res) {
@@ -68,11 +69,11 @@ function createMinerWithdrawal({ db, rpc, env, respond, body, unusedPayoutJourna
       const available=Math.floor(balance*100000000);
       if(typeof balance!=='number'||!Number.isSafeInteger(available)||
          available-amount<reserve+2000000) {
-        finish.run('failed_reconciled',null,'Insufficient funds; no broadcast attempted',journalId);
+        finish.run('miner_not_sent_final',null,'Insufficient funds; no broadcast attempted',journalId);
         return respond(res,503,{error:'Insufficient available funds'});
       }
     } catch {
-      try{finish.run('failed_reconciled',null,'Balance unavailable; no broadcast attempted',journalId);}catch{}
+      try{finish.run('miner_not_sent_final',null,'Balance unavailable; no broadcast attempted',journalId);}catch{}
       return respond(res,503,{error:'Wallet unavailable'});
     }
     try {
