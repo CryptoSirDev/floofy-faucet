@@ -41,7 +41,7 @@ Webhook URLs, RPC credentials, API keys, wallet files and private keys must rema
 FloofyWebMiner lets people without ASIC hardware earn FLOOF by contributing CPU mining work to the project's pool account. It does **not** mean that a browser is directly mining FloofyChain blocks with its CPU.
 
 - Users enter a FLOOF wallet address, select the number of mining threads, explicitly consent and start mining. They can stop at any time.
-- Accepted pool shares are credited at **0.005 FLOOF per 10,000 accepted share difficulty**. Shares and rewards are not guaranteed.
+- Accepted pool shares are credited at **0.20 FLOOF per 100,000 accepted share difficulty**. Shares and rewards are not guaranteed.
 - The interface displays hashrate, accepted shares and recorded rewards.
 - The minimum withdrawal is **1 FLOOF**. Payouts go **only to the original FLOOF wallet address used for mining**, using the dedicated faucet wallet.
 - Mining withdrawals have a separate global quota of **2,000 FLOOF per rolling 24-hour period**. If quota is insufficient for the whole eligible balance, the available amount may be withdrawn and the remaining balance kept for later; withdrawals cannot proceed when the remaining quota is below 1 FLOOF.
