@@ -187,7 +187,12 @@
             ⚠️ Faucet payouts are temporarily paused while the secure payment gateway is being prepared.
             <div style="margin-top: 8px;">Thank you for your patience! 💙</div>
         </div>
-        <p>Submit your address to receive 10 FLOOF (1 claim per IP / 24h).</p>
+        <div id="christmas-promo" hidden style="margin:16px 0;padding:18px;border:2px solid #e8c66b;border-radius:12px;background:linear-gradient(120deg,#14532d,#991b1b);color:white;line-height:1.6">
+            🎄 <strong>Christmas Faucet Bonus — +100%</strong> 🎁<br>
+            <strong>20 FLOOF per claim!</strong><br>
+            Double rewards until December 31, 2026 (UTC).
+        </div>
+        <p>Submit your address to receive <span id="claim-amount">10</span> FLOOF (1 claim per IP / address / 24h).</p>
         
         <div class="input-group">
             <input type="text" id="address" placeholder="Enter your Floofy address">
@@ -240,8 +245,11 @@
                 const data = await res.json();
                 if (typeof data.paused !== 'boolean') throw new Error('Invalid status');
                 faucetPaused = data.paused;
+                document.getElementById('christmas-promo').hidden = data.christmas !== true || faucetPaused;
+                document.getElementById('claim-amount').textContent = data.claimAmount === 20 ? '20' : '10';
             } catch {
                 faucetPaused = true;
+                document.getElementById('christmas-promo').hidden = true;
             }
             btn.disabled = faucetPaused;
             banner.style.display = faucetPaused ? 'block' : 'none';
