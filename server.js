@@ -81,7 +81,8 @@ app.get('/api/reserve-balance', async (req, res) => {
 app.get('/api/status', (req, res) => {
   res.set('Cache-Control', 'no-store');
   const paused = FAUCET_PAUSED || !CLAIMS_INTEGRATION_ENABLED || !PAYOUT_INTEGRATION_APPROVED;
-  res.json({ paused, message: paused ? MAINTENANCE_MESSAGE : '' });
+  const christmas = Date.now() >= Date.parse('2026-12-03T00:00:00Z') && Date.now() < Date.parse('2027-01-01T00:00:00Z');
+  res.json({ paused, christmas, claimAmount: christmas ? 20 : 10, message: paused ? MAINTENANCE_MESSAGE : '' });
 });
 
 // Memória temporária para bloqueio em tempo real
